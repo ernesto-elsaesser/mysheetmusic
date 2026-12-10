@@ -56,7 +56,6 @@ app.get('/', async (req, res) => {
 
 app.get('/sheet', async (req, res) => {
   const { group, name, offset = '0' } = req.query;
-  const editUrl = `/edit?group=${encodeURIComponent(group)}&name=${encodeURIComponent(name)}`;
   const file = bucket.file(`${group}/${name}`);
   const [exists] = await file.exists();
   let song = {};

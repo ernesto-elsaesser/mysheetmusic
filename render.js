@@ -155,6 +155,10 @@ function renderStave(color, width, notes, tieEnd, offset) {
     ties.forEach(t => t.draw());
     tuplets.forEach(t => t.draw());
 
+    notes.forEach((note, idx) => {
+        note.svgId = "vf-" + staveNotes[idx].attrs.id;
+    });
+
     return container.firstChild.outerHTML;
 }
 

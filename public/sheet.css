@@ -50,6 +50,10 @@ a {
     line-height: 20px;
 }
 
+.playing {
+    fill: orange;
+}
+
 #code {
     width: 100%;
     height: 600px;

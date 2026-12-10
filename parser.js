@@ -149,7 +149,7 @@ function extractSounds(song) {
 
             if (note.val != null) {
                 const pitch = (note.oct * 12) + note.val
-                melody.push([pitch, offset, length])
+                melody.push([pitch, offset, length, note.svgId])
             }
 
             if (note.crd) {
@@ -157,7 +157,7 @@ function extractSounds(song) {
                 const chordSteps = CHORD_STEPS[note.crd.mod] || [0]
                 const chord = chordSteps.map(shift => {
                     const pitch = note.crd.val + shift - 12
-                    return [pitch, offset, 0] // length set later
+                    return [pitch, offset, 0, null] // length set later
                 })
                 harmony.push(...chord)
                 prevChord = chord

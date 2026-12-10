@@ -96,13 +96,14 @@
 
         async function playSong(event) {
 
+            const button = event.target
+
             if (isPlaying) {
-                event.target.value = "PLAY"
-                stopPlayback()
+                stopPlayback(button)
                 return
             }
 
-            event.target.value = "STOP"
+            button.value = "STOP"
 
             const bpm = parseFloat(speed.value)
             const secondsPerBeat = 60 / bpm
@@ -155,18 +156,18 @@
             })
 
             Tone.Transport.schedule(() => {
-                stopPlayback()
-                event.target.value = "PLAY"
+                stopPlayback(button)
             }, maxEnd + 0.5)
             Tone.Transport.start()
         }
 
-        function stopPlayback() {
+        function stopPlayback(button) {
 
             Tone.Transport.stop()
             Tone.Transport.cancel()
             pianoSampler.releaseAll()
             isPlaying = false
+            button.value = "PLAY"
         }
     </script>
 </body>

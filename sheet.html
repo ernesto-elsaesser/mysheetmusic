@@ -33,7 +33,7 @@
             <option value="180">180 BPM</option>
             <option value="200">200 BPM</option>
         </select>
-        <input type="button" onclick="playSong()" value="PLAY" />
+        <input type="button" onclick="playSong(event)" value="PLAY" />
         |
         <input type="button" onclick="editSong()" value="EDIT" />
     </div>
@@ -94,12 +94,15 @@
             }
         }
 
-        async function playSong() {
+        async function playSong(event) {
 
             if (isPlaying) {
+                event.target.value = "PLAY"
                 stopPlayback()
                 return
             }
+
+            event.target.value = "STOP"
 
             const bpm = parseFloat(speed.value)
             const secondsPerBeat = 60 / bpm
@@ -143,7 +146,7 @@
                         Tone.Draw.schedule(() => {
                             svg.classList.add("playing")
                             setTimeout(() => svg.classList.remove("playing"), duration * 1000)
-                        }, time + 0.1)
+                        }, time + 0.15)
                     }
                 }, timeOffset)
 
@@ -151,7 +154,10 @@
                 if (noteEnd > maxEnd) maxEnd = noteEnd
             })
 
-            Tone.Transport.schedule(() => stopPlayback(), maxEnd + 0.5)
+            Tone.Transport.schedule(() => {
+                stopPlayback()
+                event.target.value = "PLAY"
+            }, maxEnd + 0.5)
             Tone.Transport.start()
         }
 

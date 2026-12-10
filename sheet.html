@@ -132,18 +132,20 @@
             isPlaying = true
 
             sounds.forEach(s => {
-                const note = Tone.Frequency(60 + s[0], "midi").toNote()
+                
+                const pitch = s[0]
                 const timeOffset = s[1] * secondsPerBeat
                 const duration = s[2] * secondsPerBeat
                 const svgId = s[3]
                 const velocity = s[4]
 
-                let svg = null;
-                if (svgId) svg = document.getElementById(svgId)
-
                 Tone.Transport.schedule(time => {
-                    pianoSampler.triggerAttackRelease(note, duration, time, velocity)
-                    if (svg) {
+                    if (pitch) {
+                        const note = Tone.Frequency(60 + pitch, "midi").toNote()
+                        pianoSampler.triggerAttackRelease(note, duration, time, velocity)
+                    }
+                    if (svgId) {
+                        const svg = document.getElementById(svgId)
                         Tone.Draw.schedule(() => {
                             svg.classList.add("playing")
                             setTimeout(() => svg.classList.remove("playing"), duration * 1000)

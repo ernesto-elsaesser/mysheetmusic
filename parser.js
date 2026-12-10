@@ -127,11 +127,10 @@ function extractSounds(song) {
     let melody = []
     let harmony = []
     let offset = 0
-    let prevNote = null
+    let prevSound = null
     let prevChord = null
 
     for (let part of song) {
-        let pendingLength = 0
         for (let note of part.notes) {
 
             let length = DURATION_FACTORS[note.dur]
@@ -139,17 +138,18 @@ function extractSounds(song) {
             if (note.dot == 1) length *= 1.5
             else if (note.dot == 2) length *= 1.75
 
-            if (note.tie && (note.val == prevNote.val) && (note.oct == prevNote.oct)) {
-                pendingLength += length
-                continue
-            }
-
-            length += pendingLength
-            pendingLength = 0
-
             if (note.val != null) {
                 const pitch = (note.oct * 12) + note.val
-                melody.push([pitch, offset, length, note.svgId])
+                if (note.tie && (pitch == prevSound[0])) {
+                    prevSound[2] += length
+                } else {
+                    const sound = [pitch, offset, length, note.svgId]
+                    melody.push(sound)
+                    prevSound = sound
+                }
+            } else {
+                melody.push([null, offset, length, note.svgId])
+                prevSound = null
             }
 
             if (note.crd) {
@@ -162,8 +162,6 @@ function extractSounds(song) {
                 harmony.push(...chord)
                 prevChord = chord
             }
-
-            prevNote = note
 
             offset += length
         }

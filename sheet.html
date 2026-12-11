@@ -35,9 +35,12 @@
         </select>
         <input type="button" onclick="playSong(event)" value="PLAY" />
         |
-        <input type="button" onclick="editSong()" value="EDIT" />
+        <input type="button" onclick="toggleEditor(event)" value="EDIT" />
     </div>
-    <div id="error">{{ERROR}}</div>
+    <form id="editor" method="POST" hidden>
+        <textarea id="code" name="code">{{CODE}}</textarea>
+        <input type="submit" value="SAVE" />
+    </form>
     <script>
 
         const PIANO_SAMPLES = {
@@ -80,8 +83,10 @@
 
         var lyricsOffset = 0
 
-        function editSong() {
-            window.location.href = window.location.href.replace("/sheet", "/editor")
+        function toggleEditor(event) {
+            const editor = document.getElementById("editor")
+            event.target.value = editor.hidden ? "CLOSE" : "EDIT"
+            editor.hidden = !editor.hidden
         }
 
         function scrollText(lines) {
@@ -173,5 +178,5 @@
         }
     </script>
 </body>
-</html>
 
+</html>

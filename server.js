@@ -42,10 +42,7 @@ app.get('/', async (req, res) => {
     for (const songName of songNames) {
       linksHtml += `<a target="_blank" href="sheet?group=${encodeURIComponent(group)}&name=${encodeURIComponent(songName)}">${songName}</a><br/>\n`;
     }
-    colsHtml += `<div class="col"><h2>${group}</h2>\n${linksHtml}` +
-      `<form action="editor" target="_blank"><input type="text" name="name" />` +
-      `<input type="text" name="group" value="${group}" hidden /> ` +
-      `<input type="submit" value="+" /></form></div>\n`;
+    colsHtml += `<div class="col"><h2>${group}</h2>\n${linksHtml}</div>\n`;
   }
 
   const html = fs.readFileSync('index.html', 'utf-8')
@@ -54,58 +51,75 @@ app.get('/', async (req, res) => {
   res.send(html);
 });
 
-app.get('/sheet', async (req, res) => {
-  const { group, name, offset = '0' } = req.query;
-  const file = bucket.file(`${group}/${name}`);
-  const [exists] = await file.exists();
-  let song = {};
-  let sounds = [];
-  let sheet = "";
-  let error = "";
-  if (exists) {
-    const snapshot = await file.download();
-    const code = snapshot[0].toString('utf-8');
-    const scaleOffset = parseInt(offset);
-    try {
-      song = decodeSong(code);
-      sheet = renderSong(song, scaleOffset);
-      sounds = extractSounds(song);
-    } catch (err) {
-      error = err.toString();
-    }
-  }
+async function saveCode(group, name, code) {
 
-  const html = fs.readFileSync('sheet.html', 'utf-8')
-    .replace('{{NAME}}', name)
-    .replace('{{SHEET}}', sheet)
-    .replace('{{ERROR}}', error)
-    .replace('{{SOUNDS}}', JSON.stringify(sounds));
-  res.send(html);
-});
-
-app.get('/editor', async (req, res) => {
-  const { group, name } = req.query;
   const file = bucket.file(`${group}/${name}`);
-  const [exists] = await file.exists();
-  let code = '';
-  if (exists) {
-    const snapshot = await file.download();
-    code = snapshot[0].toString('utf-8');
-  }
-  const html = fs.readFileSync('editor.html', 'utf-8')
-    .replace('{{NAME}}', name)
-    .replace('{{CODE}}', code);
-  res.send(html);
-});
-
-app.post('/editor', async (req, res) => {
-  const { group, name } = req.query;
-  const file = bucket.file(`${group}/${name}`);
-  await file.save(req.body.code, {
+  await file.save(code, {
     contentType: 'text/plain; charset=utf-8',
     resumable: false
   });
-  res.send('Saved.');
+}
+
+async function loadCode(group, name) {
+
+  const file = bucket.file(`${group}/${name}`);
+  const [exists] = await file.exists();
+  if (!exists) return null;
+  const snapshot = await file.download();
+  return snapshot[0].toString('utf-8');
+}
+
+function renderSheet(name, code, offset) {
+
+  let sheet = "Song not found!";
+  let sounds = [];
+
+  if (code) {
+    try {
+      const scaleOffset = parseInt(offset);
+      const song = decodeSong(code);
+      sheet = renderSong(song, scaleOffset);
+      sounds = extractSounds(song);
+    } catch (err) {
+      sheet = err.toString();
+    }
+  }
+
+  return fs.readFileSync('sheet.html', 'utf-8')
+    .replace('{{NAME}}', name)
+    .replace('{{SHEET}}', sheet)
+    .replace('{{CODE}}', code)
+    .replace('{{SOUNDS}}', JSON.stringify(sounds));
+}
+
+
+app.get('/sheet', async (req, res) => {
+  const { group, name, offset = '0' } = req.query;
+  const code = await loadCode(group, name);
+  const html = renderSheet(name, code, offset);
+  res.send(html);
+});
+
+app.post('/sheet', async (req, res) => {
+  const { group, name, offset = '0' } = req.query;
+  const code = req.body.replaceAll("\r\n", "\n");
+  await saveCode(group, name, code);
+  const html = renderSheet(name, code, offset);
+  res.send(html);
+});
+
+app.get('/create', async (req, res) => {
+  const html = fs.readFileSync('create.html', 'utf-8');
+  res.send(html);
+});
+
+app.post('/create', async (req, res) => {
+  // TODO: form fields!
+  // TODO: extract MusicXML on server side?
+  const { group, name } = req.query;
+  const code = req.body.replaceAll("\r\n", "\n");
+  await saveCode(group, name, code);
+  res.send("Created.");
 });
 
 if (require.main === module) {

@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{NAME}}</title>
     <link rel="icon" sizes="any" type="image/svg+xml" href="favicon.svg">
-    <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.24.0/dist/zip.min.js"></script>
     <script src="js/parse.js"></script>
     <script src="js/import.js"></script>
@@ -15,28 +14,28 @@
 
 <body>
     <div id="content">
-        <div id="editor">
-            <input type="button" onclick="shiftSheet(-7)" value="- OCT" />
-            <input type="button" onclick="shiftSheet(-1)" value="- STEP" />
-            <input type="button" onclick="shiftSheet(1)" value="+ STEP" />
-            <input type="button" onclick="shiftSheet(7)" value="+ OCT" />
-            <input type="button" onclick="saveSong()" value="SAVE" />
-            <input type="button" onclick="viewSong()" value="VIEW" />
-            <textarea id="code">{{CODE}}</textarea>
-            <label for="file">MusicXML: </label><input type="file" id="file" accept=".mxl">
-            <div id="parts"></div>
-        </div>
+        <form method="POST">
+            <p><label for="group">Group: </label><input type="text" name="group" value="" /></p>
+            <p><label for="name">Name: </label><input type="text" name="name" value="" /></p>
+            <p>
+                <label for="file">MusicXML: </label><input type="file" id="file" accept=".mxl">
+                <div id="parts"></div>
+            </p>
+            <textarea id="code" name="code"></textarea>
+            <p>
+                <input type="button" onclick="shiftSheet(-7)" value="- OCT" />
+                <input type="button" onclick="shiftSheet(-1)" value="- STEP" />
+                <input type="button" onclick="shiftSheet(1)" value="+ STEP" />
+                <input type="button" onclick="shiftSheet(7)" value="+ OCT" />
+                <input type="submit" value="CREATE" />
+            </p>
+        </form>
     </div>
     <script>
 
-        const editor = document.getElementById('editor')
         const code = document.getElementById('code')
         const fileInput = document.getElementById('file')
         const parts = document.getElementById('parts')
-
-        function viewSong() {
-            window.location.href = window.location.href.replace("/editor", "/sheet")
-        }
 
         function shiftNotes(song, steps) {
 
@@ -110,21 +109,6 @@
             parts.innerHTML = ""
             let song = extractSong(epart, "1")
             code.value = encodeSong(song)
-        }
-
-        async function saveSong() {
-
-            const song = decodeSong(code.value)
-
-            const res = await fetch(window.location.href, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    code: code.value.replaceAll("\r\n", "\n")
-                })
-            })
-
-            if (res.status != 200) window.alert(res.statusText)
         }
 
     </script>

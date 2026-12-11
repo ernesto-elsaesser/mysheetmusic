@@ -34,7 +34,7 @@ function parseDegree(scaleDegree) {
 
 function decodeSong(code) {
 
-    return code.split("\n\n").map((measure) => {
+    return code.replaceAll("\r\n", "\n").split("\n\n").map((measure) => {
 
         let lyrics = measure.split("\n")
         const melody = lyrics.shift()

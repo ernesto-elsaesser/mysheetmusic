@@ -11,7 +11,7 @@ const BUCKET_NAME = process.env.BUCKET_NAME || 'erns-songs';
 const storage = new Storage();
 const bucket = storage.bucket(BUCKET_NAME);
 
-app.use(express.json());
+app.use(express.urlencoded());
 app.use(express.static('public'));
 
 
@@ -51,38 +51,72 @@ app.get('/', async (req, res) => {
   res.send(html);
 });
 
-async function saveCode(group, name, code) {
+app.get('/sheet', async (req, res) => {
+
+  const { group, name, offset = '0' } = req.query;
+  
+  const file = bucket.file(`${group}/${name}`);
+  const [exists] = await file.exists();
+  if (!exists) {
+    res.send("Song not found!");
+    return;
+  }
+
+  const snapshot = await file.download();
+  const code = snapshot[0].toString('utf-8');
+  const html = renderSheet(name, code, offset);
+  res.send(html);
+});
+
+app.post('/sheet', async (req, res) => {
+
+  const { group, name, offset = '0' } = req.query;
+  const { code } = req.body;
 
   const file = bucket.file(`${group}/${name}`);
   await file.save(code, {
     contentType: 'text/plain; charset=utf-8',
     resumable: false
   });
-}
 
-async function loadCode(group, name) {
+  const html = renderSheet(name, code, offset);
+  res.send(html);
+});
+
+app.get('/create', async (req, res) => {
+
+  const html = fs.readFileSync('create.html', 'utf-8');
+  res.send(html);
+});
+
+app.post('/create', async (req, res) => {
+
+  // TODO: extract MusicXML on server side?
+
+  const { group, name } = req.query;
+  const { code } = req.body;
 
   const file = bucket.file(`${group}/${name}`);
-  const [exists] = await file.exists();
-  if (!exists) return null;
-  const snapshot = await file.download();
-  return snapshot[0].toString('utf-8');
-}
+  await file.save(code, {
+    contentType: 'text/plain; charset=utf-8',
+    resumable: false
+  });
+  
+  res.send("Created.");
+});
 
 function renderSheet(name, code, offset) {
 
-  let sheet = "Song not found!";
+  let sheet;
   let sounds = [];
 
-  if (code) {
-    try {
-      const scaleOffset = parseInt(offset);
-      const song = decodeSong(code);
-      sheet = renderSong(song, scaleOffset);
-      sounds = extractSounds(song);
-    } catch (err) {
-      sheet = err.toString();
-    }
+  try {
+    const scaleOffset = parseInt(offset);
+    const song = decodeSong(code);
+    sheet = renderSong(song, scaleOffset);
+    sounds = extractSounds(song);
+  } catch (err) {
+    sheet = err.toString();
   }
 
   return fs.readFileSync('sheet.html', 'utf-8')
@@ -92,35 +126,6 @@ function renderSheet(name, code, offset) {
     .replace('{{SOUNDS}}', JSON.stringify(sounds));
 }
 
-
-app.get('/sheet', async (req, res) => {
-  const { group, name, offset = '0' } = req.query;
-  const code = await loadCode(group, name);
-  const html = renderSheet(name, code, offset);
-  res.send(html);
-});
-
-app.post('/sheet', async (req, res) => {
-  const { group, name, offset = '0' } = req.query;
-  const code = req.body.replaceAll("\r\n", "\n");
-  await saveCode(group, name, code);
-  const html = renderSheet(name, code, offset);
-  res.send(html);
-});
-
-app.get('/create', async (req, res) => {
-  const html = fs.readFileSync('create.html', 'utf-8');
-  res.send(html);
-});
-
-app.post('/create', async (req, res) => {
-  // TODO: form fields!
-  // TODO: extract MusicXML on server side?
-  const { group, name } = req.query;
-  const code = req.body.replaceAll("\r\n", "\n");
-  await saveCode(group, name, code);
-  res.send("Created.");
-});
 
 if (require.main === module) {
   app.listen(PORT, () => {

@@ -34,7 +34,7 @@ app.get('/', async (req, res) => {
   const sortedGroups = Array.from(groupsMap.keys()).sort((a, b) => {
     return groupsMap.get(b).length - groupsMap.get(a).length || a.localeCompare(b);
   });
-  let colsHtml = '';
+  let groupsHtml = '';
 
   for (const group of sortedGroups) {
     const songNames = groupsMap.get(group).sort();
@@ -42,11 +42,11 @@ app.get('/', async (req, res) => {
     for (const songName of songNames) {
       linksHtml += `<a target="_blank" href="sheet?group=${encodeURIComponent(group)}&name=${encodeURIComponent(songName)}">${songName}</a><br/>\n`;
     }
-    colsHtml += `<div class="col"><h2>${group}</h2>\n${linksHtml}</div>\n`;
+    groupsHtml += `<details><summary>${group}</summary>\n${linksHtml}</details>\n`;
   }
 
   const html = fs.readFileSync('index.html', 'utf-8')
-    .replace('{{COLUMNS}}', colsHtml);
+    .replace('{{COLUMNS}}', groupsHtml);
 
   res.send(html);
 });

@@ -145,7 +145,7 @@
                 const velocity = s[4]
 
                 Tone.Transport.schedule(time => {
-                    if (pitch) {
+                    if (pitch != null) {
                         const note = Tone.Frequency(60 + pitch, "midi").toNote()
                         pianoSampler.triggerAttackRelease(note, duration, time, velocity)
                     }

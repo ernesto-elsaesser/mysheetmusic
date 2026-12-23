@@ -40,7 +40,7 @@ app.get('/', async (req, res) => {
     const songNames = groupsMap.get(group).sort();
     let linksHtml = '';
     for (const songName of songNames) {
-      linksHtml += `<a target="_blank" href="sheet?group=${encodeURIComponent(group)}&name=${encodeURIComponent(songName)}">${songName}</a><br/>\n`;
+      linksHtml += `<a target="_blank" href="${sheetUrl(group, songName)}">${songName}</a><br/>\n`;
     }
     groupsHtml += `<details><summary>${group}</summary>\n${linksHtml}</details>\n`;
   }
@@ -91,10 +91,7 @@ app.get('/create', async (req, res) => {
 
 app.post('/create', async (req, res) => {
 
-  // TODO: extract MusicXML on server side?
-
-  const { group, name } = req.query;
-  const { code } = req.body;
+  const { group = req.query.group, name = req.query.name, code } = req.body;
 
   const file = bucket.file(`${group}/${name}`);
   await file.save(code, {
@@ -102,8 +99,12 @@ app.post('/create', async (req, res) => {
     resumable: false
   });
   
-  res.send("Created.");
+  res.redirect(sheetUrl(group, name));
 });
+
+function sheetUrl(group, name) {
+  return `/sheet?group=${encodeURIComponent(group)}&name=${encodeURIComponent(name)}`;
+}
 
 function renderSheet(name, code, offset) {
 

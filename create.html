@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{NAME}}</title>
+    <title>New Song</title>
     <link rel="icon" sizes="any" type="image/svg+xml" href="favicon.svg">
     <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.24.0/dist/zip.min.js"></script>
     <script src="js/parse.js"></script>
@@ -18,15 +18,17 @@
             <p><label for="group">Group: </label><input type="text" name="group" value="" /></p>
             <p><label for="name">Name: </label><input type="text" name="name" value="" /></p>
             <p>
-                <label for="file">MusicXML: </label><input type="file" id="file" accept=".mxl">
-                <div id="parts"></div>
-            </p>
-            <textarea id="code" name="code"></textarea>
-            <p>
                 <input type="button" onclick="shiftSheet(-7)" value="- OCT" />
                 <input type="button" onclick="shiftSheet(-1)" value="- STEP" />
                 <input type="button" onclick="shiftSheet(1)" value="+ STEP" />
                 <input type="button" onclick="shiftSheet(7)" value="+ OCT" />
+            </p>
+            <textarea id="code" name="code" style="margin: 10px 0"></textarea>
+            <p>
+                <label for="file">MusicXML: </label><input type="file" id="file" accept=".mxl">
+                <div id="parts"></div>
+            </p>
+            <p>
                 <input type="submit" value="CREATE" />
             </p>
         </form>
